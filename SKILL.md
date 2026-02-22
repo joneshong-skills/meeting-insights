@@ -5,19 +5,31 @@ description: >-
   "review my communication patterns", "meeting insights", "analyze my speaking habits",
   "分析會議紀錄", "會議分析", "溝通模式分析", mentions meeting analysis, or discusses
   communication improvement, speaking ratios, conflict avoidance patterns, or meeting facilitation feedback.
-version: 0.1.1
-tools: Read, Glob, Grep
+version: 0.2.0
+tools: Read, Glob, Grep, sandbox_execute
 ---
 
 # Meeting Insights Analyzer
 
 Transform meeting transcripts into actionable communication insights. Identifies patterns in how participants communicate, highlights strengths, and provides concrete suggestions for improvement with timestamped examples.
 
+## Agent Delegation
+
+Delegate transcript analysis sub-tasks to the `researcher` agent when processing multiple transcripts or running parallel category analyses to avoid loading all transcript content into main context at once.
+
+```
+Main context (goal clarification + synthesis + output formatting)
+  └─ Task(subagent_type: researcher, prompt: "Analyze the transcript at {file_path} for speaker {name}. Focus on: conflict avoidance patterns and filler word frequency. Return ONLY a bullet-point summary with timestamped examples.")
+  └─ Task(subagent_type: researcher, prompt: "Calculate speaking ratios for all participants in transcript at {file_path}. Return ONLY a table: speaker, word count, turn count, avg turn length.")
+```
+
 ## Workflow
 
 1. **Discover data** -- Use Glob to find transcript files in the user's specified directory or current working directory. Supported formats: `.txt`, `.md`, `.vtt`, `.srt`. For `.docx` files, ask the user to export as `.txt` or `.md` first (the Read tool cannot parse OOXML binary format).
 2. **Clarify goals** -- Ask which participant(s) to focus on and what aspects matter most (general review, conflict patterns, speaking balance, filler words, leadership style). If the user does not specify, analyze all participants with a general review.
-3. **Analyze patterns** -- Read each transcript with the Read tool. Parse timestamps, speaker labels, and dialogue. Run each analysis category below.
+3. **Analyze patterns** -- Parse timestamps, speaker labels, and dialogue. Run each analysis category below.
+   - **Preferred (Sandbox)**: Use `sandbox_execute` to batch-parse all transcripts in one call — compute speaking ratios, filler word counts, turn statistics, and interruption detection. Returns structured metrics (~300 tokens) instead of loading full transcript text into context. The LLM then focuses on interpreting patterns and generating actionable insights.
+   - **Fallback**: Read each transcript with the Read tool and analyze sequentially.
 4. **Provide examples** -- Pull specific timestamped quotes that illustrate each finding. Always include context (what was said before and after).
 5. **Synthesize** -- Combine findings into the output format described below. Rank patterns by impact.
 6. **Follow-up** -- Offer to compare across multiple meetings for trend tracking, drill into a specific category, or generate a practice script for improvement areas.
@@ -168,6 +180,15 @@ Present trends as a before/after comparison or a simple table across meeting dat
 - "How can I be more direct?" -- Conflict avoidance + hedging language deep dive.
 - "Compare my last 3 meetings" -- Trend tracking across multiple transcripts.
 - "Review my facilitation style" -- Leadership and facilitation category.
+
+## Sandbox Optimization
+
+Workflow Steps 1 (Discover) and 3 (Analyze) benefit from sandbox execution:
+
+- **Step 1**: Batch-discover transcript files via `os.walk` + format detection, returning file list with metadata (size, format, estimated duration) in one call.
+- **Step 3**: Batch-parse transcripts — compute word counts per speaker, filler word frequency, turn counts, interruption detection, and hedging language counts. Returns structured statistics (~300 tokens) instead of raw transcript text (~5,000+ tokens per file).
+
+Principle: **Transcript parsing + statistics → sandbox; pattern interpretation + recommendations → LLM.**
 
 ## Continuous Improvement
 
