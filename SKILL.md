@@ -1,12 +1,9 @@
 ---
 name: meeting-insights
-description: >-
-  This skill should be used when the user asks to "analyze meeting transcripts",
-  "review my communication patterns", "meeting insights", "analyze my speaking habits",
-  "分析會議紀錄", "會議分析", "溝通模式分析", mentions meeting analysis, or discusses
-  communication improvement, speaking ratios, conflict avoidance patterns, or meeting facilitation feedback.
+description: "meeting, insights, analyze, transcripts, review, communication, patterns, 分析會議紀錄, 會議分析, 溝通模式分析"
 version: 0.2.0
 tools: Read, Glob, Grep, sandbox_execute
+disable-model-invocation: true
 ---
 
 # Meeting Insights Analyzer
