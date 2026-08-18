@@ -3,7 +3,6 @@ name: meeting-insights
 description: "meeting, insights, analyze, transcripts, review, communication, patterns, 分析會議紀錄, 會議分析, 溝通模式分析"
 version: 0.2.0
 tools: Read, Glob, Grep, sandbox_execute
-disable-model-invocation: true
 ---
 
 # Meeting Insights Analyzer
